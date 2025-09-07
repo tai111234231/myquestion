@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Do you love me?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      text-align: center;
+      position: relative;
+    }
+
+    h1 {
+      color: #880e4f;
+      font-size: 3em;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .buttons {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    button {
+      padding: 15px 30px;
+      font-size: 20px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      transform-origin: center center;
+      position: relative;
+      z-index: 2;
+    }
+
+    #yes {
+      background-color: #81c784;
+      color: white;
+      position: relative;
+    }
+
+    #no {
+      background-color: #e57373;
+      color: white;
+    }
+
+    .fade-out {
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.5s ease;
+    }
+
+    .love-gif {
+      max-width: 200px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    }
+
+    .love-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #ffebee, #f8bbd0);
+      color: #d81b60;
+      font-size: 2em;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .love-screen img {
+      max-width: 90%;
+      height: auto;
+      border-radius: 20px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.3);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GIF mở đầu -->
+  <img
+    class="love-gif"
+    src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExMXp6eXVudDQwZnRvbThyanFiOW8wdnZwM2ZkaHo0a3NiZGlqMTY1NyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/0OgdJVNjbcIifqSb7U/giphy.gif"
+    alt="Intro Love GIF"
+  />
+
+  <h1>Do you love me? 💕</h1>
+
+  <div class="buttons">
+    <button id="yes">Yes</button>
+    <button id="no">No</button>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById('no');
+    const yesBtn = document.getElementById('yes');
+
+    // Âm thanh chung cho cả 2 nút
+    const clickSound = new Audio('soundclickminecraft.mp3');
+
+    let count = 0;
+    let yesScale = 1;
+    let noScale = 1;
+
+    function darkenRed(count) {
+      let brightness = Math.max(30, 80 - count * 10);
+      return `hsl(0, 70%, ${brightness}%)`;
+    }
+
+    noBtn.addEventListener('click', () => {
+      // Phát âm thanh click cho nút No
+      clickSound.currentTime = 0;
+      clickSound.play();
+
+      count++;
+      yesScale += 0.2;
+      noScale -= 0.1;
+      yesScale = Math.min(4.0, yesScale);
+
+      if (noScale <= 0.2) {
+        noBtn.classList.add('fade-out');
+        setTimeout(() => {
+          noBtn.style.display = 'none';
+        }, 500);
+        return;
+      }
+
+      yesBtn.style.transform = `scale(${yesScale})`;
+      noBtn.style.transform = `scale(${noScale})`;
+      noBtn.style.backgroundColor = darkenRed(count);
+
+      if (count === 1) {
+        noBtn.textContent = "Really? 😢";
+      } else if (count === 2) {
+        noBtn.textContent = "Think again... 😞";
+      } else if (count === 3) {
+        noBtn.textContent = "Please don't... 😭";
+      } else if (count >= 4 && count < 6) {
+        noBtn.textContent = "Why??? 💔";
+      } else if (count >= 6) {
+        noBtn.textContent = "😵";
+      }
+    });
+
+    yesBtn.addEventListener('click', () => {
+      // Phát âm thanh click cho nút Yes
+      clickSound.currentTime = 0;
+      clickSound.play();
+
+      const loveAudio = new Audio('love.mp3');
+      loveAudio.loop = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          loveAudio.pause();
+        } else {
+          loveAudio.currentTime = 0;
+        }
+      });
+      loveAudio.play();
+
+      document.body.innerHTML = `
+        <div class="love-screen">
+          <h1>I love you too! 💖</h1>
+          <img src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" alt="Love Win GIF" />
+          <p>I knew it... 😍</p>
+        </div>
+      `;
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          location.reload();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
